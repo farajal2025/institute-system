@@ -11,6 +11,9 @@ import { studentsRouter } from './routes/students';
 import { instructorsRouter } from './routes/instructors';
 import { offeringsRouter } from './routes/offerings';
 import { schedulesRouter } from './routes/schedules';
+import { enrollmentsRouter } from './routes/enrollments';
+import { gradesRouter } from './routes/grades';
+import { attendanceRouter } from './routes/attendance';
 
 export const app = express();
 
@@ -63,6 +66,9 @@ app.use('/api/students', studentsRouter);
 app.use('/api/instructors', instructorsRouter);
 app.use('/api/offerings', offeringsRouter);
 app.use('/api/schedules', schedulesRouter);
+app.use('/api/enrollments', enrollmentsRouter);
+app.use('/api/grades', gradesRouter);
+app.use('/api/attendance', attendanceRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Route not found' });
