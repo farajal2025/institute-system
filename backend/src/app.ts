@@ -3,6 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { pool, redisClient } from './config/database';
+import { authRouter } from './routes/auth';
+import { departmentsRouter } from './routes/departments';
 
 export const app = express();
 
@@ -46,6 +48,9 @@ app.get('/api/health', async (_req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use('/api/auth', authRouter);
+app.use('/api/departments', departmentsRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Route not found' });
