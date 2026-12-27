@@ -30,7 +30,7 @@
 
   <!-- لوحة التحكم الرئيسية -->
   <div id="appView" class="app-layout hidden">
-    <aside class="sidebar">
+    <aside class="sidebar no-print">
       <div class="sidebar-brand">
         <span id="sidebarLogo" class="logo-badge">🎓</span>
         <div>
@@ -47,13 +47,22 @@
         <button class="nav-item" data-tab="instructors">أعضاء التدريس</button>
         <button class="nav-item" data-tab="offerings">طرح المقررات</button>
         <button class="nav-item" data-tab="schedules">الجداول الإلكترونية</button>
+        <button class="nav-item" data-tab="enrollments">تنزيل المواد</button>
+        <button class="nav-item" data-tab="grades">الدرجات وكشف الدرجات</button>
+        <button class="nav-item" data-tab="attendance">الحضور والغياب</button>
         <button class="nav-item" data-tab="settings">إعدادات المؤسسة</button>
       </nav>
       <button id="logoutBtn" class="btn btn-outline logout-btn">تسجيل الخروج</button>
     </aside>
 
     <main class="main-content">
-      <header class="topbar">
+      <div class="print-header only-print">
+        <div id="printLogo" style="margin-bottom:8px;"></div>
+        <h2 id="printInstituteName">اسم المعهد العالي</h2>
+        <p id="printInstituteMeta"></p>
+      </div>
+
+      <header class="topbar no-print">
         <div>
           <h2 id="pageTitle">لوحة التحكم</h2>
           <p id="topbarSub" class="muted"></p>
@@ -61,7 +70,7 @@
         <span id="userBadge" class="badge"></span>
       </header>
 
-      <div id="toast" class="toast hidden"></div>
+      <div id="toast" class="toast hidden no-print"></div>
 
       <!-- الرئيسية -->
       <section id="tab-dashboard" class="tab-panel active">
@@ -74,13 +83,13 @@
         <div class="card">
           <h3>ملخص النظام</h3>
           <p class="muted">نظام إدارة معهد عالي بفصلين دراسيين في السنة (خريف وربيع)، مع مرونة كاملة في إدارة الأقسام والتخصصات، وإسناد الأساتذة اختيارياً لكل فصل دراسي، وإعداد الجداول إلكترونياً مع كشف تعارض الأوقات.</p>
-          <p class="muted">يمكن لمدير النظام تعديل <strong>اسم المؤسسة والشعار وبيانات التواصل</strong> في أي وقت من قسم <strong>إعدادات المؤسسة</strong>.</p>
+          <p class="muted">يمكن لمدير النظام تعديل <strong>اسم المؤسسة والشعار وبيانات التواصل</strong> في أي وقت من قسم <strong>إعدادات المؤسسة</strong>، وتظهر تلقائياً في المطبوعات وكشوف الدرجات.</p>
         </div>
       </section>
 
       <!-- الأقسام والتخصصات -->
       <section id="tab-departments" class="tab-panel">
-        <div class="card">
+        <div class="card no-print">
           <h3>إضافة قسم علمي جديد</h3>
           <form id="deptForm" class="form-grid">
             <input type="text" id="deptCode" placeholder="رمز القسم (مثال: CS)" required />
@@ -89,7 +98,7 @@
             <button type="submit" class="btn btn-primary">إضافة قسم</button>
           </form>
         </div>
-        <div class="card">
+        <div class="card no-print">
           <h3>إضافة تخصص داخل قسم</h3>
           <form id="specForm" class="form-grid">
             <select id="specDeptId" required></select>
@@ -107,7 +116,7 @@
 
       <!-- الفصول الدراسية -->
       <section id="tab-semesters" class="tab-panel">
-        <div class="card">
+        <div class="card no-print">
           <h3>إضافة فصل دراسي (خريف أو ربيع)</h3>
           <form id="semesterForm" class="form-grid">
             <input type="text" id="semYear" placeholder="السنة الدراسية (2026-2027)" required />
@@ -129,7 +138,7 @@
 
       <!-- المقررات الدراسية -->
       <section id="tab-subjects" class="tab-panel">
-        <div class="card">
+        <div class="card no-print">
           <h3>إضافة مقرر دراسي (مرتبط بالقسم والفصل فقط)</h3>
           <form id="subjectForm" class="form-grid">
             <input type="text" id="subCode" placeholder="رمز المقرر (مثال: CS101)" required />
@@ -148,7 +157,7 @@
 
       <!-- الطلبة -->
       <section id="tab-students" class="tab-panel">
-        <div class="card">
+        <div class="card no-print">
           <h3>تسجيل طالب جديد</h3>
           <form id="studentForm" class="form-grid">
             <input type="text" id="stuNumber" placeholder="رقم القيد" required />
@@ -166,7 +175,7 @@
 
       <!-- أعضاء التدريس -->
       <section id="tab-instructors" class="tab-panel">
-        <div class="card">
+        <div class="card no-print">
           <h3>إضافة عضو هيئة تدريس</h3>
           <form id="instructorForm" class="form-grid">
             <input type="text" id="instNumber" placeholder="الرقم الوظيفي" required />
@@ -184,7 +193,7 @@
 
       <!-- طرح المقررات -->
       <section id="tab-offerings" class="tab-panel">
-        <div class="card">
+        <div class="card no-print">
           <h3>طرح مقرر في فصل دراسي (الأستاذ اختياري)</h3>
           <form id="offeringForm" class="form-grid">
             <select id="offSemesterId" required></select>
@@ -203,7 +212,7 @@
 
       <!-- الجداول الإلكترونية -->
       <section id="tab-schedules" class="tab-panel">
-        <div class="card">
+        <div class="card no-print">
           <h3>إضافة قاعة أو معمل</h3>
           <form id="classroomForm" class="form-grid">
             <input type="text" id="roomCode" placeholder="رمز القاعة (مثال: LAB-1)" required />
@@ -217,7 +226,7 @@
             <button type="submit" class="btn btn-primary">إضافة قاعة</button>
           </form>
         </div>
-        <div class="card">
+        <div class="card no-print">
           <h3>إضافة موعد في الجدول الدراسي (مع فحص التعارض)</h3>
           <form id="scheduleForm" class="form-grid">
             <select id="schOfferingId" required></select>
@@ -236,8 +245,82 @@
           </form>
         </div>
         <div class="card">
-          <h3>الجدول الدراسي الإلكتروني</h3>
+          <div class="card-header-row">
+            <h3>الجدول الدراسي الإلكتروني</h3>
+            <button type="button" class="btn btn-outline no-print" onclick="window.print()">طباعة الجدول</button>
+          </div>
           <div id="schedulesList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- تنزيل المواد -->
+      <section id="tab-enrollments" class="tab-panel">
+        <div class="card no-print">
+          <h3>تنزيل مقرر لطالب</h3>
+          <form id="enrollForm" class="form-grid">
+            <select id="enrStudentId" required></select>
+            <select id="enrOfferingId" required></select>
+            <button type="submit" class="btn btn-primary">تسجيل المادة</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>التسجيلات الحالية</h3>
+          <div id="enrollmentsList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- الدرجات وكشف الدرجات -->
+      <section id="tab-grades" class="tab-panel">
+        <div class="card no-print">
+          <h3>إدخال أو تحديث درجة طالب</h3>
+          <form id="gradeForm" class="form-grid">
+            <select id="grdEnrollmentId" required></select>
+            <input type="number" id="grdCoursework" min="0" max="40" step="0.5" value="0" placeholder="أعمال السنة (40)" required />
+            <input type="number" id="grdMidterm" min="0" max="30" step="0.5" value="0" placeholder="النصفي (30)" required />
+            <input type="number" id="grdFinal" min="0" max="60" step="0.5" value="0" placeholder="النهائي (60)" required />
+            <button type="submit" class="btn btn-primary">حفظ الدرجة</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-header-row">
+            <h3>كشف درجات طالب</h3>
+            <div class="inline-controls no-print">
+              <select id="transStudentId"></select>
+              <button type="button" id="loadTranscriptBtn" class="btn btn-primary">عرض الكشف</button>
+              <button type="button" class="btn btn-outline" onclick="window.print()">طباعة الكشف</button>
+            </div>
+          </div>
+          <p id="transcriptSummary" class="muted"></p>
+          <div id="transcriptList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- الحضور والغياب -->
+      <section id="tab-attendance" class="tab-panel">
+        <div class="card no-print">
+          <h3>تسجيل حضور / غياب</h3>
+          <form id="attendanceForm" class="form-grid">
+            <select id="attEnrollmentId" required></select>
+            <input type="date" id="attDate" required />
+            <select id="attStatus" required>
+              <option value="present">حاضر</option>
+              <option value="absent">غائب</option>
+              <option value="excused">بعذر</option>
+              <option value="late">متأخر</option>
+            </select>
+            <input type="text" id="attNotes" placeholder="ملاحظات (اختياري)" />
+            <button type="submit" class="btn btn-primary">حفظ السجل</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-header-row">
+            <h3>سجل حضور شعبة</h3>
+            <div class="inline-controls no-print">
+              <select id="attViewOfferingId"></select>
+              <button type="button" id="loadAttendanceBtn" class="btn btn-primary">عرض السجل</button>
+            </div>
+          </div>
+          <div id="attendanceList" class="table-wrap"></div>
         </div>
       </section>
 
@@ -245,7 +328,7 @@
       <section id="tab-settings" class="tab-panel">
         <div class="card">
           <h3>إعدادات المؤسسة (تعديل اسم المعهد والشعار)</h3>
-          <p class="muted">هذه البيانات تظهر تلقائياً في شاشة تسجيل الدخول، الشريط الجانبي، وكشوف الدرجات والتقارير.</p>
+          <p class="muted">هذه البيانات تظهر تلقائياً في شاشة تسجيل الدخول، الشريط الجانبي، وكشوف الدرجات والجداول المطبوعة.</p>
           <form id="settingsForm" class="form-stack max-w-md">
             <label>
               اسم المؤسسة بالعربية
@@ -256,9 +339,14 @@
               <input type="text" id="setNameEn" placeholder="Higher Institute of Science and Technology" />
             </label>
             <label>
-              رابط الشعار (Logo URL) — اختياري
-              <input type="url" id="setLogoUrl" placeholder="https://example.com/logo.png" />
+              رفع شعار المعهد من الجهاز (PNG / JPG — بحد أقصى 1.5MB)
+              <input type="file" id="setLogoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
             </label>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div id="logoPreview" style="width:64px;height:64px;border:1px dashed #cbd5e1;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:1.8rem;">🎓</div>
+              <button type="button" id="clearLogoBtn" class="btn btn-outline">إزالة الشعار</button>
+            </div>
+            <input type="hidden" id="setLogoUrl" />
             <label>
               رقم الهاتف
               <input type="text" id="setPhone" placeholder="+218 ..." />

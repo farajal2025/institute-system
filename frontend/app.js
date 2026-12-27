@@ -11,6 +11,13 @@ const DAY_LABELS = {
   thursday: 'الخميس',
 };
 
+const ATT_LABELS = {
+  present: 'حاضر',
+  absent: 'غائب',
+  excused: 'بعذر',
+  late: 'متأخر',
+};
+
 function showToast(msg, type = 'success') {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -36,15 +43,24 @@ function applyInstituteSettings(s) {
   document.getElementById('loginInstituteNameEn').textContent = nameEn;
   document.getElementById('sidebarInstituteName').textContent = nameAr;
   document.getElementById('topbarSub').textContent = nameEn;
+  document.getElementById('printInstituteName').textContent = nameAr;
+  document.getElementById('printInstituteMeta').textContent = [s.address, s.phone, s.email].filter(Boolean).join(' | ');
 
   const loginLogo = document.getElementById('loginLogo');
   const sidebarLogo = document.getElementById('sidebarLogo');
+  const printLogo = document.getElementById('printLogo');
+  const logoPreview = document.getElementById('logoPreview');
   if (s.logo_url) {
-    loginLogo.innerHTML = `<img src="${s.logo_url}" alt="logo" />`;
-    sidebarLogo.innerHTML = `<img src="${s.logo_url}" alt="logo" />`;
+    const imgTag = `<img src="${s.logo_url}" alt="logo" />`;
+    loginLogo.innerHTML = imgTag;
+    sidebarLogo.innerHTML = imgTag;
+    if (printLogo) printLogo.innerHTML = `<img src="${s.logo_url}" alt="logo" style="max-height:70px;object-fit:contain;" />`;
+    if (logoPreview) logoPreview.innerHTML = `<img src="${s.logo_url}" alt="logo" style="width:100%;height:100%;object-fit:contain;" />`;
   } else {
     loginLogo.textContent = '🎓';
     sidebarLogo.textContent = '🎓';
+    if (printLogo) printLogo.innerHTML = '';
+    if (logoPreview) logoPreview.textContent = '🎓';
   }
 
   document.getElementById('setNameAr').value = s.name_ar || '';
@@ -83,7 +99,7 @@ function fillSelect(id, items, getLabel, placeholder = '') {
 
 async function loadAllData() {
   try {
-    const [deptsRes, semsRes, subsRes, stusRes, instsRes, offsRes, roomsRes, schsRes] = await Promise.all([
+    const [deptsRes, semsRes, subsRes, stusRes, instsRes, offsRes, roomsRes, schsRes, enrsRes] = await Promise.all([
       api('/departments'),
       api('/semesters'),
       api('/subjects'),
@@ -92,6 +108,7 @@ async function loadAllData() {
       api('/offerings'),
       api('/schedules/classrooms'),
       api('/schedules'),
+      api('/enrollments'),
     ]);
 
     const depts = deptsRes.departments || [];
@@ -102,6 +119,7 @@ async function loadAllData() {
     const offs = offsRes.offerings || [];
     const rooms = roomsRes.classrooms || [];
     const schs = schsRes.schedules || [];
+    const enrs = enrsRes.enrollments || [];
 
     document.getElementById('statDepts').textContent = depts.length;
     document.getElementById('statSubjects').textContent = subs.length;
@@ -117,6 +135,12 @@ async function loadAllData() {
     fillSelect('offInstructorId', insts, (i) => i.full_name || i.employee_number, 'بدون أستاذ حالياً (اختياري)');
     fillSelect('schOfferingId', offs, (o) => `${o.subject_code} (${o.section_code}) — ${o.semester_name}`);
     fillSelect('schClassroomId', rooms, (r) => `${r.code} — ${r.name_ar}`, 'بدون قاعة');
+    fillSelect('enrStudentId', stus, (s) => `${s.student_number} — ${s.full_name || ''}`);
+    fillSelect('enrOfferingId', offs, (o) => `${o.subject_code} (${o.section_code}) — ${o.semester_name}`);
+    fillSelect('transStudentId', stus, (s) => `${s.student_number} — ${s.full_name || ''}`);
+    fillSelect('attViewOfferingId', offs, (o) => `${o.subject_code} (${o.section_code}) — ${o.semester_name}`);
+    fillSelect('grdEnrollmentId', enrs, (e) => `${e.student_number} | ${e.subject_code} (${e.semester_name})`);
+    fillSelect('attEnrollmentId', enrs, (e) => `${e.student_number} | ${e.subject_code} (${e.semester_name})`);
 
     renderTable('departmentsList', ['الرمز', 'اسم القسم', 'التخصصات'], depts.map((d) => [
       d.code,
@@ -124,10 +148,7 @@ async function loadAllData() {
       (d.specializations || []).map((sp) => sp.name_ar).join('، ') || '—',
     ]));
     renderTable('semestersList', ['السنة', 'النوع', 'الاسم', 'الحالة'], sems.map((s) => [
-      s.academic_year,
-      s.term === 'fall' ? 'خريف' : 'ربيع',
-      s.name_ar,
-      s.is_active ? 'نشط' : 'مغلق',
+      s.academic_year, s.term === 'fall' ? 'خريف' : 'ربيع', s.name_ar, s.is_active ? 'نشط' : 'مغلق',
     ]));
     renderTable('subjectsList', ['الرمز', 'اسم المقرر', 'القسم', 'الفصل', 'الوحدات'], subs.map((s) => [
       s.code, s.name_ar, s.department_name, s.semester_number, s.credit_units,
@@ -147,6 +168,9 @@ async function loadAllData() {
       `${sc.subject_code} (${sc.section_code})`,
       sc.classroom_name || '—',
       sc.instructor_name || 'غير مسند',
+    ]));
+    renderTable('enrollmentsList', ['رقم القيد', 'الطالب', 'المقرر', 'الفصل', 'الحالة'], enrs.map((e) => [
+      e.student_number, e.student_name || '—', `${e.subject_code} — ${e.subject_name}`, e.semester_name, e.status,
     ]));
   } catch (err) {
     showToast(err.message, 'error');
@@ -218,9 +242,7 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
     });
     applyInstituteSettings(settings);
     showToast('تم حفظ إعدادات المؤسسة بنجاح');
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
+  } catch (err) { showToast(err.message, 'error'); }
 });
 
 document.getElementById('deptForm').addEventListener('submit', async (e) => {
@@ -234,9 +256,7 @@ document.getElementById('deptForm').addEventListener('submit', async (e) => {
         nameEn: document.getElementById('deptNameEn').value || undefined,
       }),
     });
-    e.target.reset();
-    showToast('تمت إضافة القسم');
-    loadAllData();
+    e.target.reset(); showToast('تمت إضافة القسم'); loadAllData();
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -252,9 +272,7 @@ document.getElementById('specForm').addEventListener('submit', async (e) => {
         totalSemesters: Number(document.getElementById('specSemesters').value),
       }),
     });
-    e.target.reset();
-    showToast('تمت إضافة التخصص');
-    loadAllData();
+    e.target.reset(); showToast('تمت إضافة التخصص'); loadAllData();
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -271,9 +289,7 @@ document.getElementById('semesterForm').addEventListener('submit', async (e) => 
         endDate: document.getElementById('semEnd').value,
       }),
     });
-    e.target.reset();
-    showToast('تمت إضافة الفصل الدراسي');
-    loadAllData();
+    e.target.reset(); showToast('تمت إضافة الفصل الدراسي'); loadAllData();
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -290,9 +306,7 @@ document.getElementById('subjectForm').addEventListener('submit', async (e) => {
         creditUnits: Number(document.getElementById('subUnits').value),
       }),
     });
-    e.target.reset();
-    showToast('تمت إضافة المقرر');
-    loadAllData();
+    e.target.reset(); showToast('تمت إضافة المقرر'); loadAllData();
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -308,9 +322,7 @@ document.getElementById('studentForm').addEventListener('submit', async (e) => {
         admissionYear: Number(document.getElementById('stuYear').value),
       }),
     });
-    e.target.reset();
-    showToast('تم تسجيل الطالب');
-    loadAllData();
+    e.target.reset(); showToast('تم تسجيل الطالب'); loadAllData();
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -326,9 +338,7 @@ document.getElementById('instructorForm').addEventListener('submit', async (e) =
         specialty: document.getElementById('instSpecialty').value || undefined,
       }),
     });
-    e.target.reset();
-    showToast('تمت إضافة عضو هيئة التدريس');
-    loadAllData();
+    e.target.reset(); showToast('تمت إضافة عضو هيئة التدريس'); loadAllData();
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -345,8 +355,7 @@ document.getElementById('offeringForm').addEventListener('submit', async (e) => 
         capacity: Number(document.getElementById('offCapacity').value),
       }),
     });
-    showToast('تم طرح المقرر بنجاح');
-    loadAllData();
+    showToast('تم طرح المقرر بنجاح'); loadAllData();
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -362,9 +371,7 @@ document.getElementById('classroomForm').addEventListener('submit', async (e) =>
         roomType: document.getElementById('roomType').value,
       }),
     });
-    e.target.reset();
-    showToast('تمت إضافة القاعة');
-    loadAllData();
+    e.target.reset(); showToast('تمت إضافة القاعة'); loadAllData();
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -381,8 +388,83 @@ document.getElementById('scheduleForm').addEventListener('submit', async (e) => 
         endTime: document.getElementById('schEnd').value,
       }),
     });
-    showToast('تمت إضافة الموعد في الجدول');
-    loadAllData();
+    showToast('تمت إضافة الموعد في الجدول'); loadAllData();
+  } catch (err) { showToast(err.message, 'error'); }
+});
+
+document.getElementById('enrollForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/enrollments', {
+      method: 'POST',
+      body: JSON.stringify({
+        studentId: document.getElementById('enrStudentId').value,
+        offeringId: document.getElementById('enrOfferingId').value,
+      }),
+    });
+    showToast('تم تسجيل الطالب في المادة'); loadAllData();
+  } catch (err) { showToast(err.message, 'error'); }
+});
+
+document.getElementById('gradeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/grades', {
+      method: 'POST',
+      body: JSON.stringify({
+        enrollmentId: document.getElementById('grdEnrollmentId').value,
+        courseworkScore: Number(document.getElementById('grdCoursework').value),
+        midtermScore: Number(document.getElementById('grdMidterm').value),
+        finalScore: Number(document.getElementById('grdFinal').value),
+      }),
+    });
+    showToast('تم حفظ الدرجة وحساب التقدير بنجاح');
+  } catch (err) { showToast(err.message, 'error'); }
+});
+
+document.getElementById('loadTranscriptBtn').addEventListener('click', async () => {
+  const sid = document.getElementById('transStudentId').value;
+  if (!sid) return;
+  try {
+    const { transcript, summary } = await api(`/grades/student/${sid}`);
+    document.getElementById('transcriptSummary').textContent =
+      `إجمالي الوحدات: ${summary.totalUnits} | المعدل التراكمي: ${summary.weightedAverage ?? '—'}`;
+    renderTable('transcriptList', ['الفصل', 'المقرر', 'الوحدات', 'الأعمال', 'النصفي', 'النهائي', 'المجموع', 'التقدير'],
+      transcript.map((r) => [
+        r.semester_name, `${r.subject_code} — ${r.subject_name}`, r.credit_units,
+        r.coursework_score, r.midterm_score, r.final_score, r.total_score, r.letter_grade,
+      ])
+    );
+  } catch (err) { showToast(err.message, 'error'); }
+});
+
+document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/attendance', {
+      method: 'POST',
+      body: JSON.stringify({
+        enrollmentId: document.getElementById('attEnrollmentId').value,
+        sessionDate: document.getElementById('attDate').value,
+        status: document.getElementById('attStatus').value,
+        notes: document.getElementById('attNotes').value || undefined,
+      }),
+    });
+    showToast('تم تسجيل الحضور بنجاح');
+  } catch (err) { showToast(err.message, 'error'); }
+});
+
+document.getElementById('loadAttendanceBtn').addEventListener('click', async () => {
+  const oid = document.getElementById('attViewOfferingId').value;
+  if (!oid) return;
+  try {
+    const { attendance } = await api(`/attendance/offering/${oid}`);
+    renderTable('attendanceList', ['التاريخ', 'رقم القيد', 'الطالب', 'الحالة', 'ملاحظات'],
+      attendance.map((a) => [
+        a.session_date ? String(a.session_date).slice(0, 10) : '—',
+        a.student_number, a.student_name || '—', ATT_LABELS[a.status] || a.status || '—', a.notes || '—',
+      ])
+    );
   } catch (err) { showToast(err.message, 'error'); }
 });
 
@@ -399,3 +481,36 @@ document.getElementById('scheduleForm').addEventListener('submit', async (e) => 
     }
   }
 })();
+
+
+// Upload logo file directly as Base64 Data URL
+const logoFileInput = document.getElementById('setLogoFile');
+if (logoFileInput) {
+  logoFileInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 1.5 * 1024 * 1024) {
+      showToast('حجم الصورة كبير جداً، يرجى اختيار صورة أقل من 1.5MB', 'error');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      document.getElementById('setLogoUrl').value = dataUrl;
+      const preview = document.getElementById('logoPreview');
+      if (preview) preview.innerHTML = `<img src="${dataUrl}" alt="logo" style="width:100%;height:100%;object-fit:contain;" />`;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+const clearLogoBtn = document.getElementById('clearLogoBtn');
+if (clearLogoBtn) {
+  clearLogoBtn.addEventListener('click', () => {
+    document.getElementById('setLogoUrl').value = '';
+    if (logoFileInput) logoFileInput.value = '';
+    const preview = document.getElementById('logoPreview');
+    if (preview) preview.textContent = '🎓';
+  });
+}

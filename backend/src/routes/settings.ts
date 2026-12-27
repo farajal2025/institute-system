@@ -8,13 +8,13 @@ export const settingsRouter = Router();
 const settingsSchema = z.object({
   nameAr: z.string().min(2).max(200),
   nameEn: z.string().max(200).optional(),
-  logoUrl: z.string().max(500).optional(),
+  logoUrl: z.string().max(3_000_000).optional(), // يدعم رابط مباشر أو صورة مرفوعة بصيغة Base64
   phone: z.string().max(50).optional(),
   email: z.string().max(150).optional(),
   address: z.string().max(500).optional(),
 });
 
-// GET /api/settings (عام ليعرض اسم المؤسسة في شاشة الدخول والتقارير)
+// GET /api/settings (عام ليعرض اسم المؤسسة والشعار في شاشة الدخول والتقارير)
 settingsRouter.get('/', async (_req: Request, res: Response) => {
   try {
     const result = await pool.query(
@@ -45,7 +45,7 @@ settingsRouter.get('/', async (_req: Request, res: Response) => {
 settingsRouter.put('/', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
   const parsed = settingsSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: 'بيانات غير صالحة', details: parsed.error.flatten().fieldErrors });
+    res.status(400).json({ error: 'بيانات غير صالحة أو حجم الصورة كبير جداً', details: parsed.error.flatten().fieldErrors });
     return;
   }
   const { nameAr, nameEn, logoUrl, phone, email, address } = parsed.data;
