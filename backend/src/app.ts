@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env';
 import { pool, redisClient } from './config/database';
 import { authRouter } from './routes/auth';
+import { settingsRouter } from './routes/settings';
 import { departmentsRouter } from './routes/departments';
 import { semestersRouter } from './routes/semesters';
 import { subjectsRouter } from './routes/subjects';
@@ -59,6 +60,7 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/settings', settingsRouter);
 app.use('/api/departments', departmentsRouter);
 app.use('/api/semesters', semestersRouter);
 app.use('/api/subjects', subjectsRouter);

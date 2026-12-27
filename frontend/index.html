@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظومة المعهد العالي</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-logo" id="loginLogo">🎓</div>
+      <h1 id="loginInstituteName">اسم المعهد العالي</h1>
+      <p id="loginInstituteNameEn" class="muted">Higher Institute Management System</p>
+      <form id="loginForm" class="form-stack">
+        <label>
+          البريد الإلكتروني
+          <input type="email" id="loginEmail" required placeholder="admin@institute.edu.ly" />
+        </label>
+        <label>
+          كلمة المرور
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+        <p id="loginError" class="error-text"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- لوحة التحكم الرئيسية -->
+  <div id="appView" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span id="sidebarLogo" class="logo-badge">🎓</span>
+        <div>
+          <strong id="sidebarInstituteName">اسم المعهد العالي</strong>
+          <small id="currentUserRole" class="muted"></small>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="dashboard">الرئيسية</button>
+        <button class="nav-item" data-tab="departments">الأقسام والتخصصات</button>
+        <button class="nav-item" data-tab="semesters">الفصول الدراسية</button>
+        <button class="nav-item" data-tab="subjects">المقررات الدراسية</button>
+        <button class="nav-item" data-tab="students">الطلبة</button>
+        <button class="nav-item" data-tab="instructors">أعضاء التدريس</button>
+        <button class="nav-item" data-tab="offerings">طرح المقررات</button>
+        <button class="nav-item" data-tab="schedules">الجداول الإلكترونية</button>
+        <button class="nav-item" data-tab="settings">إعدادات المؤسسة</button>
+      </nav>
+      <button id="logoutBtn" class="btn btn-outline logout-btn">تسجيل الخروج</button>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">لوحة التحكم</h2>
+          <p id="topbarSub" class="muted"></p>
+        </div>
+        <span id="userBadge" class="badge"></span>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- الرئيسية -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-card"><span>الأقسام العلمية</span><strong id="statDepts">0</strong></div>
+          <div class="stat-card"><span>المقررات الدراسية</span><strong id="statSubjects">0</strong></div>
+          <div class="stat-card"><span>الطلبة</span><strong id="statStudents">0</strong></div>
+          <div class="stat-card"><span>أعضاء التدريس</span><strong id="statInstructors">0</strong></div>
+        </div>
+        <div class="card">
+          <h3>ملخص النظام</h3>
+          <p class="muted">نظام إدارة معهد عالي بفصلين دراسيين في السنة (خريف وربيع)، مع مرونة كاملة في إدارة الأقسام والتخصصات، وإسناد الأساتذة اختيارياً لكل فصل دراسي، وإعداد الجداول إلكترونياً مع كشف تعارض الأوقات.</p>
+          <p class="muted">يمكن لمدير النظام تعديل <strong>اسم المؤسسة والشعار وبيانات التواصل</strong> في أي وقت من قسم <strong>إعدادات المؤسسة</strong>.</p>
+        </div>
+      </section>
+
+      <!-- الأقسام والتخصصات -->
+      <section id="tab-departments" class="tab-panel">
+        <div class="card">
+          <h3>إضافة قسم علمي جديد</h3>
+          <form id="deptForm" class="form-grid">
+            <input type="text" id="deptCode" placeholder="رمز القسم (مثال: CS)" required />
+            <input type="text" id="deptNameAr" placeholder="اسم القسم بالعربية" required />
+            <input type="text" id="deptNameEn" placeholder="الاسم بالإنجليزية (اختياري)" />
+            <button type="submit" class="btn btn-primary">إضافة قسم</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>إضافة تخصص داخل قسم</h3>
+          <form id="specForm" class="form-grid">
+            <select id="specDeptId" required></select>
+            <input type="text" id="specCode" placeholder="رمز التخصص (مثال: SWE)" required />
+            <input type="text" id="specNameAr" placeholder="اسم التخصص بالعربية" required />
+            <input type="number" id="specSemesters" value="6" min="1" max="12" placeholder="عدد الفصول" />
+            <button type="submit" class="btn btn-primary">إضافة تخصص</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>الأقسام والتخصصات المسجلة</h3>
+          <div id="departmentsList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- الفصول الدراسية -->
+      <section id="tab-semesters" class="tab-panel">
+        <div class="card">
+          <h3>إضافة فصل دراسي (خريف أو ربيع)</h3>
+          <form id="semesterForm" class="form-grid">
+            <input type="text" id="semYear" placeholder="السنة الدراسية (2026-2027)" required />
+            <select id="semTerm" required>
+              <option value="fall">خريف (Fall)</option>
+              <option value="spring">ربيع (Spring)</option>
+            </select>
+            <input type="text" id="semNameAr" placeholder="اسم الفصل (مثال: خريف 2026-2027)" required />
+            <input type="date" id="semStart" required />
+            <input type="date" id="semEnd" required />
+            <button type="submit" class="btn btn-primary">إضافة فصل</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>الفصول الدراسية</h3>
+          <div id="semestersList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- المقررات الدراسية -->
+      <section id="tab-subjects" class="tab-panel">
+        <div class="card">
+          <h3>إضافة مقرر دراسي (مرتبط بالقسم والفصل فقط)</h3>
+          <form id="subjectForm" class="form-grid">
+            <input type="text" id="subCode" placeholder="رمز المقرر (مثال: CS101)" required />
+            <input type="text" id="subNameAr" placeholder="اسم المقرر" required />
+            <select id="subDeptId" required></select>
+            <input type="number" id="subSemNum" min="1" max="12" value="1" placeholder="رقم الفصل" required />
+            <input type="number" id="subUnits" min="1" max="10" value="3" placeholder="الوحدات" required />
+            <button type="submit" class="btn btn-primary">إضافة مقرر</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>قائمة المقررات</h3>
+          <div id="subjectsList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- الطلبة -->
+      <section id="tab-students" class="tab-panel">
+        <div class="card">
+          <h3>تسجيل طالب جديد</h3>
+          <form id="studentForm" class="form-grid">
+            <input type="text" id="stuNumber" placeholder="رقم القيد" required />
+            <select id="stuDeptId" required></select>
+            <input type="number" id="stuSemester" min="1" max="12" value="1" placeholder="الفصل الحالي" />
+            <input type="number" id="stuYear" value="2026" placeholder="سنة القبول" />
+            <button type="submit" class="btn btn-primary">إضافة طالب</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>قائمة الطلبة</h3>
+          <div id="studentsList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- أعضاء التدريس -->
+      <section id="tab-instructors" class="tab-panel">
+        <div class="card">
+          <h3>إضافة عضو هيئة تدريس</h3>
+          <form id="instructorForm" class="form-grid">
+            <input type="text" id="instNumber" placeholder="الرقم الوظيفي" required />
+            <select id="instDeptId"></select>
+            <input type="text" id="instTitle" placeholder="الدرجة العلمية" />
+            <input type="text" id="instSpecialty" placeholder="التخصص الدقيق" />
+            <button type="submit" class="btn btn-primary">إضافة عضو</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>أعضاء هيئة التدريس</h3>
+          <div id="instructorsList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- طرح المقررات -->
+      <section id="tab-offerings" class="tab-panel">
+        <div class="card">
+          <h3>طرح مقرر في فصل دراسي (الأستاذ اختياري)</h3>
+          <form id="offeringForm" class="form-grid">
+            <select id="offSemesterId" required></select>
+            <select id="offSubjectId" required></select>
+            <input type="text" id="offSection" value="A" placeholder="الشعبة" required />
+            <select id="offInstructorId"><option value="">بدون أستاذ حالياً (اختياري)</option></select>
+            <input type="number" id="offCapacity" value="40" min="1" placeholder="السعة" />
+            <button type="submit" class="btn btn-primary">طرح المقرر</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>المقررات المطروحة</h3>
+          <div id="offeringsList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- الجداول الإلكترونية -->
+      <section id="tab-schedules" class="tab-panel">
+        <div class="card">
+          <h3>إضافة قاعة أو معمل</h3>
+          <form id="classroomForm" class="form-grid">
+            <input type="text" id="roomCode" placeholder="رمز القاعة (مثال: LAB-1)" required />
+            <input type="text" id="roomName" placeholder="اسم القاعة" required />
+            <input type="number" id="roomCap" value="30" min="1" placeholder="السعة" />
+            <select id="roomType">
+              <option value="lecture">قاعة محاضرات</option>
+              <option value="lab">معمل</option>
+              <option value="hall">مدرج</option>
+            </select>
+            <button type="submit" class="btn btn-primary">إضافة قاعة</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>إضافة موعد في الجدول الدراسي (مع فحص التعارض)</h3>
+          <form id="scheduleForm" class="form-grid">
+            <select id="schOfferingId" required></select>
+            <select id="schClassroomId"><option value="">بدون قاعة</option></select>
+            <select id="schDay" required>
+              <option value="saturday">السبت</option>
+              <option value="sunday">الأحد</option>
+              <option value="monday">الاثنين</option>
+              <option value="tuesday">الثلاثاء</option>
+              <option value="wednesday">الأربعاء</option>
+              <option value="thursday">الخميس</option>
+            </select>
+            <input type="time" id="schStart" required />
+            <input type="time" id="schEnd" required />
+            <button type="submit" class="btn btn-primary">حفظ في الجدول</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>الجدول الدراسي الإلكتروني</h3>
+          <div id="schedulesList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- إعدادات المؤسسة -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <h3>إعدادات المؤسسة (تعديل اسم المعهد والشعار)</h3>
+          <p class="muted">هذه البيانات تظهر تلقائياً في شاشة تسجيل الدخول، الشريط الجانبي، وكشوف الدرجات والتقارير.</p>
+          <form id="settingsForm" class="form-stack max-w-md">
+            <label>
+              اسم المؤسسة بالعربية
+              <input type="text" id="setNameAr" required placeholder="مثال: المعهد العالي للعلوم والتقنية - طرابلس" />
+            </label>
+            <label>
+              اسم المؤسسة بالإنجليزية
+              <input type="text" id="setNameEn" placeholder="Higher Institute of Science and Technology" />
+            </label>
+            <label>
+              رابط الشعار (Logo URL) — اختياري
+              <input type="url" id="setLogoUrl" placeholder="https://example.com/logo.png" />
+            </label>
+            <label>
+              رقم الهاتف
+              <input type="text" id="setPhone" placeholder="+218 ..." />
+            </label>
+            <label>
+              البريد الإلكتروني الرسمي
+              <input type="email" id="setEmail" placeholder="info@institute.edu.ly" />
+            </label>
+            <label>
+              العنوان
+              <textarea id="setAddress" rows="2" placeholder="المدينة / الشارع"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">حفظ إعدادات المؤسسة</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
