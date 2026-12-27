@@ -5,6 +5,12 @@ import { env } from './config/env';
 import { pool, redisClient } from './config/database';
 import { authRouter } from './routes/auth';
 import { departmentsRouter } from './routes/departments';
+import { semestersRouter } from './routes/semesters';
+import { subjectsRouter } from './routes/subjects';
+import { studentsRouter } from './routes/students';
+import { instructorsRouter } from './routes/instructors';
+import { offeringsRouter } from './routes/offerings';
+import { schedulesRouter } from './routes/schedules';
 
 export const app = express();
 
@@ -51,6 +57,12 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/departments', departmentsRouter);
+app.use('/api/semesters', semestersRouter);
+app.use('/api/subjects', subjectsRouter);
+app.use('/api/students', studentsRouter);
+app.use('/api/instructors', instructorsRouter);
+app.use('/api/offerings', offeringsRouter);
+app.use('/api/schedules', schedulesRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Route not found' });
